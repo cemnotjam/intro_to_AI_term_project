@@ -35,13 +35,26 @@ public class AI {
 
     public int evaluate(Board board, char player) {
 
+        char opponent = Board.opponent(player);
+
+        if (board.isGameOver()) {
+            char winner = board.getWinner();
+
+            if (winner == player) {
+                return 1000;
+            } else if (winner == opponent) {
+                return -1000;
+            }
+
+            return 0;
+        }
+
+        int materialScore = board.getPieceCount(player) - board.getPieceCount(opponent);
         int mobilityScore = mobility(board, player);
         int centralityScore = centrality(board, player);
         int safetyScore = safety(board, player);
 
-        // Combine the scores with weights
-        return 3 * mobilityScore + 2 * centralityScore + 1 * safetyScore;
-
+        return 100 * materialScore + 3 * mobilityScore + 2 * centralityScore + 1 * safetyScore;
     }
 
     public int mobility(Board board, char player) {
@@ -88,37 +101,47 @@ public class AI {
 
     public int safety(Board board, char player) {
 
-        // Calculate the safety score for player
-        int playerSafety = 0;
-
-        for (int row = 0; row < 7; row++) {
-            for (int col = 0; col < 7; col++) {
-                if (board.getCell(row, col) == player) {
-                    // Check if the piece is on the edge of the board
-                    if (row == 0 || row == 6 || col == 0 || col == 6) {
-                        playerSafety += 1;
-                    }
-                }
-            }
-        }
-
-        // Calculate the safety score for opponent
         char opponent = Board.opponent(player);
-        int opponentSafety = 0;
+        int score = 0;
+
+        int[][] directions = {
+            {-1, 0}, {1, 0}, {0, -1}, {0, 1}
+        };
 
         for (int row = 0; row < 7; row++) {
             for (int col = 0; col < 7; col++) {
-                if (board.getCell(row, col) == opponent) {
-                    // Check if the piece is on the edge of the board
-                    if (row == 0 || row == 6 || col == 0 || col == 6) {
-                        opponentSafety += 1;
+
+                char piece = board.getCell(row, col);
+
+                if (piece != player && piece != opponent) {
+                    continue;
+                }
+
+                int liberties = 0;
+
+                for (int[] dir : directions) {
+
+                    int r = row + dir[0];
+                    int c = col + dir[1];
+
+                    if (r >= 0 && r < 7 && c >= 0 && c < 7) {
+                        if (board.getCell(r, c) == '.') {
+                            liberties++;
+                        }
+                    }
+                }
+
+                if (liberties <= 1) {
+                    if (piece == player) {
+                        score--;
+                    } else {
+                        score++;
                     }
                 }
             }
         }
 
-        // Return the difference
-        return playerSafety - opponentSafety;
+        return score;
     }
 
 
