@@ -235,8 +235,8 @@ public class AI {
         if (depth == 0 || board.isGameOver()) {
             return evaluate(board, player);
         }
-
-        List<Move> moves = board.getLegalMoves(board.getTurn());
+        
+        List<Move> moves = orderMoves(board, player);
 
         if (board.getTurn() == player) {
 
@@ -282,7 +282,7 @@ public class AI {
 
     public int alphaBetaSearch(Board board, char player, int depth) {
 
-        List<Move> moves = board.getLegalMoves(player);
+        List<Move> moves = orderMoves(board, player);
 
         int bestScore = Integer.MIN_VALUE;
         int bestIndex = -1;
@@ -306,5 +306,26 @@ public class AI {
         }
 
         return bestIndex;
+    }
+
+    public List<Move> orderMoves(Board board, char player) {
+
+        List<Move> moves = new ArrayList<>(board.getLegalMoves(board.getTurn()));
+
+        boolean maximizing = board.getTurn() == player;
+
+        moves.sort((a, b) -> {
+
+            int scoreA = evaluate(getSuccessor(board, a), player);
+            int scoreB = evaluate(getSuccessor(board, b), player);
+
+            if (maximizing) {
+                return Integer.compare(scoreB, scoreA);
+            } else {
+                return Integer.compare(scoreA, scoreB);
+            }
+        });
+
+        return moves;
     }
 }
