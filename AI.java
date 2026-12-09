@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class AI {
 
@@ -9,19 +8,11 @@ public class AI {
         char player = board.getTurn();
         List<Move> moves = board.getLegalMoves(player);
     
-        //List<Board> successors = getSuccessors(board);
-    
-        //System.out.println("Legal moves: " + moves.size());
-    
-        //System.out.println("Successors: " + successors.size());
-    
         if (moves.isEmpty()) {
             return null;
         }
-    
-        Random random = new Random();
-    
-        return moves.get(random.nextInt(moves.size()));
+
+        return moves.get(greedySearch(board, player));
     }
 
     public List<Board> getSuccessors(Board board) {
@@ -44,6 +35,9 @@ public class AI {
 
     public int evaluate(Board board, char player) {
 
+        //How many pieces does the player have vs how many pieces does the opponent have
+        //The evaluation score is the difference between the two counts
+
         char opponent = Board.opponent(player);
         int playerCount = board.getPieceCount(player);
         int opponentCount = board.getPieceCount(opponent);
@@ -53,4 +47,25 @@ public class AI {
         return evaluationScore;
 
     }
+    public int greedySearch(Board board, char player) {
+
+    // Calculates and returns the index of the best successor board
+    
+    List<Board> successors = getSuccessors(board);
+
+    int bestScore = Integer.MIN_VALUE;
+    int bestIndex = -1;
+
+    for (int i = 0; i < successors.size(); i++) {
+
+        int score = evaluate(successors.get(i), player);
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestIndex = i;
+        }
+    }
+
+    return bestIndex;
+    } 
 }
