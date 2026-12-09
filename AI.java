@@ -132,4 +132,70 @@ public class AI {
 
         return bestIndex;
     }
+
+    public int alphaBeta(Board board, int depth, char player,int alpha, int beta) {
+        
+        if (depth == 0 || board.isGameOver()) {
+            return evaluate(board, player);
+        }
+
+        List<Board> successors = getSuccessors(board);
+
+        if (board.getTurn() == player) {
+
+            int maxEval = Integer.MIN_VALUE;
+
+            for (Board child : successors) {
+                int eval = alphaBeta(child, depth - 1, player, alpha, beta);
+                maxEval = Math.max(maxEval, eval);
+                alpha = Math.max(alpha, eval);
+                if (beta <= alpha) {
+                    break; // beta puring
+                }
+            }
+            return maxEval;
+
+        } else {
+
+            int minEval = Integer.MAX_VALUE;
+
+            for (Board child : successors) {
+
+                int eval = alphaBeta(child, depth - 1, player, alpha, beta);
+                minEval = Math.min(minEval, eval);
+                beta = Math.min(beta, eval);
+
+                if (beta <= alpha) {
+                    break; // alpha puring
+                }
+            }
+            return minEval;
+        }
+
+    }
+    public int alphaBetaSearch(Board board, char player, int depth) {
+
+        List<Board> successors = getSuccessors(board);
+
+        int bestScore = Integer.MIN_VALUE;
+        int bestIndex = -1;
+
+        int alpha = Integer.MIN_VALUE;
+        int beta = Integer.MAX_VALUE;
+
+        for (int i = 0; i < successors.size(); i++) {
+
+            int score = alphaBeta(successors.get(i), depth - 1,
+                                player, alpha, beta);
+
+            if (score > bestScore || bestIndex == -1) {
+                bestScore = score;
+                bestIndex = i;
+            }
+
+            alpha = Math.max(alpha, bestScore);
+        }
+
+        return bestIndex;
+    }
 }
