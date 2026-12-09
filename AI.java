@@ -44,28 +44,92 @@ public class AI {
 
         int evaluationScore = playerCount - opponentCount;
 
+        if(board.isGameOver()) {
+            char winner = board.getWinner();
+
+            if (winner == player) {
+                return 1000;
+            } else if (winner == opponent) {
+                return -1000;
+            }
+        }
+        
         return evaluationScore;
 
     }
     public int greedySearch(Board board, char player) {
 
-    // Calculates and returns the index of the best successor board
-    
-    List<Board> successors = getSuccessors(board);
+        // Calculates and returns the index of the best successor board
 
-    int bestScore = Integer.MIN_VALUE;
-    int bestIndex = -1;
+        List<Board> successors = getSuccessors(board);
 
-    for (int i = 0; i < successors.size(); i++) {
+        int bestScore = Integer.MIN_VALUE;
+        int bestIndex = -1;
 
-        int score = evaluate(successors.get(i), player);
+        for (int i = 0; i < successors.size(); i++) {
 
-        if (score > bestScore) {
-            bestScore = score;
-            bestIndex = i;
+            int score = evaluate(successors.get(i), player);
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestIndex = i;
+            }
         }
+
+        return bestIndex;
+    } 
+
+    public int minimax(Board board, int depth, char player) {
+        
+        if (depth == 0 || board.isGameOver()) {
+            return evaluate(board, player);
+        }
+        
+        // we will use recursion
+
+        List<Board> successors = getSuccessors(board);
+
+        if (board.getTurn() == player) {
+
+            int maxEval = Integer.MIN_VALUE;
+
+            for (Board child : successors) {
+                int eval = minimax(child, depth - 1, player);
+                maxEval = Math.max(maxEval, eval);
+            }
+            return maxEval;
+
+        } else {
+
+            int minEval = Integer.MAX_VALUE;
+
+            for (Board child : successors) {
+                int eval = minimax(child, depth - 1, player);
+                minEval = Math.min(minEval, eval);
+            }
+            return minEval;
+        }
+
     }
 
-    return bestIndex;
-    } 
+    //implementing minimax search
+    public int minimaxSearch(Board board, char player, int depth) {
+
+        List<Board> successors = getSuccessors(board);
+
+        int bestScore = Integer.MIN_VALUE;
+        int bestIndex = -1;
+
+        for (int i = 0; i < successors.size(); i++) {
+
+            int score = minimax(successors.get(i), depth - 1, player);
+
+            if (score > bestScore || bestIndex == -1) {
+                bestScore = score;
+                bestIndex = i;
+            }
+        }
+
+        return bestIndex;
+    }
 }
