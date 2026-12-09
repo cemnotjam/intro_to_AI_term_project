@@ -12,7 +12,7 @@ public class AI {
             return null;
         }
 
-        return moves.get(greedySearch(board, player));
+        return moves.get(alphaBetaSearch(board, player, 3));    
     }
 
     public List<Board> getSuccessors(Board board) {
@@ -35,28 +35,94 @@ public class AI {
 
     public int evaluate(Board board, char player) {
 
-        //How many pieces does the player have vs how many pieces does the opponent have
-        //The evaluation score is the difference between the two counts
+        int mobilityScore = mobility(board, player);
+        int centralityScore = centrality(board, player);
+        int safetyScore = safety(board, player);
 
-        char opponent = Board.opponent(player);
-        int playerCount = board.getPieceCount(player);
-        int opponentCount = board.getPieceCount(opponent);
-
-        int evaluationScore = playerCount - opponentCount;
-
-        if(board.isGameOver()) {
-            char winner = board.getWinner();
-
-            if (winner == player) {
-                return 1000;
-            } else if (winner == opponent) {
-                return -1000;
-            }
-        }
-        
-        return evaluationScore;
+        // Combine the scores with weights
+        return 3 * mobilityScore + 2 * centralityScore + 1 * safetyScore;
 
     }
+
+    public int mobility(Board board, char player) {
+
+        // Calculate the number of legal moves for player
+        int playerMobility = board.getLegalMoves(player).size();
+
+        // Calculate the number of legal moves for opponent
+        char opponent = Board.opponent(player);
+        int opponentMobility = board.getLegalMoves(opponent).size();
+
+        // Return the difference
+        return playerMobility - opponentMobility;
+    }
+
+    public int centrality(Board board, char player) {
+
+        // Calculate the centrality score for player
+        int playerCentrality = 0;
+
+        for (int row = 0; row < 7; row++) {
+            for (int col = 0; col < 7; col++) {
+                if (board.getCell(row, col) == player) {
+                    playerCentrality += (3 - Math.abs(3 - row)) + (3 - Math.abs(3 - col));
+                }
+            }
+        }
+
+        // Calculate the centrality score for opponent
+        char opponent = Board.opponent(player);
+        int opponentCentrality = 0;
+
+        for (int row = 0; row < 7; row++) {
+            for (int col = 0; col < 7; col++) {
+                if (board.getCell(row, col) == opponent) {
+                    opponentCentrality += (3 - Math.abs(3 - row)) + (3 - Math.abs(3 - col));
+                }
+            }
+        }
+
+        // Return the difference
+        return playerCentrality - opponentCentrality;
+    }
+
+    public int safety(Board board, char player) {
+
+        // Calculate the safety score for player
+        int playerSafety = 0;
+
+        for (int row = 0; row < 7; row++) {
+            for (int col = 0; col < 7; col++) {
+                if (board.getCell(row, col) == player) {
+                    // Check if the piece is on the edge of the board
+                    if (row == 0 || row == 6 || col == 0 || col == 6) {
+                        playerSafety += 1;
+                    }
+                }
+            }
+        }
+
+        // Calculate the safety score for opponent
+        char opponent = Board.opponent(player);
+        int opponentSafety = 0;
+
+        for (int row = 0; row < 7; row++) {
+            for (int col = 0; col < 7; col++) {
+                if (board.getCell(row, col) == opponent) {
+                    // Check if the piece is on the edge of the board
+                    if (row == 0 || row == 6 || col == 0 || col == 6) {
+                        opponentSafety += 1;
+                    }
+                }
+            }
+        }
+
+        // Return the difference
+        return playerSafety - opponentSafety;
+    }
+
+
+
     public int greedySearch(Board board, char player) {
 
         // Calculates and returns the index of the best successor board
